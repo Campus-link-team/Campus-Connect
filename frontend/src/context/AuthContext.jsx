@@ -1,75 +1,73 @@
-import { useEffect, useMemo, useState } from 'react'
-import { authApi } from '../api/authApi.js'
-import { getAccessToken } from '../api/apiClient.js'
-import { AuthContext } from './AuthContext.js'
 
-function normalizeUser(user) {
-  if (!user) return null
-  return {
-    ...user,
-    id: Number(user.id),
-    name: user.nickname || user.name || '',
-    nickname: user.nickname || user.name || '',
-    email: user.email || '',
-  }
-}
+import {
+  createContext,
+  useContext,
+  useState,
+} from 'react'
+
+import {
+  getCurrentUser,
+  registerUser,
+  loginUser,
+  saveCurrentUser,
+  logoutUser,
+} from '../data/authStorage.js'
+
+// 로그인 상태를 공유하는 Context
+const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
+  // 저장된 로그인 정보 불러오기
+  const [user, setUser] = useState(() => getCurrentUser())
 
-  useEffect(() => {
-    let active = true
-    async function restoreSession() {
-      if (!getAccessToken()) {
-        if (active) setIsLoading(false)
-        return
-      }
-      try {
-        const currentUser = await authApi.me()
-        if (active) setUser(normalizeUser(currentUser))
-      } catch {
-        authApi.logout()
-        if (active) setUser(null)
-      } finally {
-        if (active) setIsLoading(false)
-      }
-    }
-    restoreSession()
-
-    const handleUnauthorized = () => setUser(null)
-    window.addEventListener('campusconnect:unauthorized', handleUnauthorized)
-    return () => {
-      active = false
-      window.removeEventListener('campusconnect:unauthorized', handleUnauthorized)
-    }
-  }, [])
-
+  // 회원가입
   async function register(userData) {
-    return authApi.signup(userData)
+    return await registerUser(userData)
   }
 
+  // 로그인
   async function login(email, password) {
-    const currentUser = await authApi.login(email, password)
-    const normalized = normalizeUser(currentUser)
-    setUser(normalized)
-    return normalized
+    const loggedInUser = await loginUser(email, password)
+
+    saveCurrentUser(loggedInUser)
+    setUser(loggedInUser)
+
+    return loggedInUser
   }
 
+  // 로그아웃
   function logout() {
-    authApi.logout()
+    logoutUser()
     setUser(null)
   }
 
-  const value = useMemo(() => ({
+  // 로그인 여부
+  const isLoggedIn = Boolean(user)
+
+  const value = {
     user,
-    isLoading,
-    isLoggedIn: Boolean(user),
+    isLoggedIn,
     register,
     login,
     logout,
-  }), [user, isLoading])
+  }
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
+// 다른 컴포넌트에서 로그인 정보 사용
+export function useAuth() {
+  const context = useContext(AuthContext)
+
+  if (!context) {
+    throw new Error(
+      'useAuth는 AuthProvider 내부에서 사용해야 합니다.'
+    )
+  }
+
+  return context
+}
