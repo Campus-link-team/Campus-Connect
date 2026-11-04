@@ -12,7 +12,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 
-import { useAuth } from '../../context/useAuth.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 
 import {
   getNotificationsForUser,
