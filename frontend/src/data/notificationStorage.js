@@ -41,7 +41,7 @@ function saveNotifications(notifications) {
     )
   } catch (error) {
     console.error('알림 저장에 실패했습니다.', error)
-    throw new Error('알림을 저장할 수 없습니다.')
+    throw new Error('알림을 저장할 수 없습니다.', { cause: error })
   }
 }
 

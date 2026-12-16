@@ -41,7 +41,7 @@ function saveTransactions(transactions) {
     )
   } catch (error) {
     console.error('평가 저장에 실패했습니다.', error)
-    throw new Error('평가 정보를 저장할 수 없습니다.')
+    throw new Error('평가 정보를 저장할 수 없습니다.', { cause: error })
   }
 }
 
