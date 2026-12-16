@@ -172,4 +172,19 @@ class ProjectPostApiTest {
         mockMvc.perform(get("/api/v1/projects/" + post.getId()))
                 .andExpect(jsonPath("$.data.endDate").value(later));
     }
+
+    @Test
+    void 지원자가_있는_모집글도_작성자가_삭제할_수_있다() throws Exception {
+        mockMvc.perform(post("/api/v1/projects/" + post.getId() + "/applications").header("Authorization", token(applicant))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"roleName\":\"백엔드\",\"introduction\":\"지원합니다\"}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(delete("/api/v1/projects/" + post.getId()).header("Authorization", token(writer)))
+                .andExpect(status().is2xxSuccessful());
+        projectPostRepository.flush(); // 테스트 트랜잭션 안에서 실제 DELETE를 실행해 외래 키 오류를 확인한다
+
+        mockMvc.perform(get("/api/v1/users/me/applications").header("Authorization", token(applicant)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(0)));
+    }
 }

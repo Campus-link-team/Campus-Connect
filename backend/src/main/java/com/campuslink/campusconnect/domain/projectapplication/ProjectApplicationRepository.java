@@ -20,6 +20,9 @@ public interface ProjectApplicationRepository extends JpaRepository<ProjectAppli
 
     List<ProjectApplication> findAllByProjectPostAndStatus(ProjectPost projectPost, String status);
 
+    // 모집글 삭제 시 지원 내역을 함께 지운다
+    void deleteAllByProjectPost(ProjectPost projectPost);
+
     // 3. 특정 회원이 지원한 모든 내역을 가져오는 메서드 (마이페이지에서 내 지원 내역 볼 때 사용)
     List<ProjectApplication> findAllByUserId(Long userId);
 

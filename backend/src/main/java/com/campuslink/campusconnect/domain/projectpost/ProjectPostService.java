@@ -121,6 +121,8 @@ public class ProjectPostService {
         ProjectPost projectPost = projectPostRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("게시글이 없습니다. id=" + id));
         validateWriter(projectPost, userId, "모집글 작성자만 삭제할 수 있습니다.");
+        // 지원 내역이 모집글을 외래 키로 참조하므로 먼저 지운다 (ISS-22)
+        projectApplicationRepository.deleteAllByProjectPost(projectPost);
         projectPostRepository.delete(projectPost);
     }
     // 프로젝트 목록 조회 (category, status 필터 대응)
