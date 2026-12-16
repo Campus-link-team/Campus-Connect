@@ -119,7 +119,7 @@ export function addApplication(applicationData) {
     )
   } catch (error) {
     console.error('지원 내역 저장에 실패했습니다.', error)
-    throw new Error('지원 정보를 저장하지 못했습니다.')
+    throw new Error('지원 정보를 저장하지 못했습니다.', { cause: error })
   }
 
   // 프로젝트 모집자에게 새 지원 알림
@@ -199,7 +199,7 @@ export function updateApplicationStatus(applicationId, newStatus) {
       )
     } catch (error) {
       console.error('지원 상태 저장에 실패했습니다.', error)
-      throw new Error('지원 상태를 저장하지 못했습니다.')
+      throw new Error('지원 상태를 저장하지 못했습니다.', { cause: error })
     }
 
     // 지원자에게 거절 알림
@@ -289,7 +289,7 @@ export function updateApplicationStatus(applicationId, newStatus) {
     )
   } catch (error) {
     console.error('지원 상태 저장에 실패했습니다.', error)
-    throw new Error('지원 상태를 저장하지 못했습니다.')
+    throw new Error('지원 상태를 저장하지 못했습니다.', { cause: error })
   }
 
   // 지원자에게 승인 알림

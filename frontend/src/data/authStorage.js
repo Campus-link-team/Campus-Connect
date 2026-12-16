@@ -119,7 +119,7 @@ export async function registerUser(userData) {
     return createPublicUser(newUser)
   } catch (error) {
     console.error('회원가입 정보 저장에 실패했습니다.', error)
-    throw new Error('회원 정보를 저장하지 못했습니다.')
+    throw new Error('회원 정보를 저장하지 못했습니다.', { cause: error })
   }
 }
 
@@ -157,7 +157,7 @@ export function saveCurrentUser(user) {
     )
   } catch (error) {
     console.error('로그인 상태 저장에 실패했습니다.', error)
-    throw new Error('로그인 상태를 저장하지 못했습니다.')
+    throw new Error('로그인 상태를 저장하지 못했습니다.', { cause: error })
   }
 }
 
